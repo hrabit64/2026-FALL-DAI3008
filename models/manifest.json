@@ -1,0 +1,117 @@
+{
+ "schema": 1,
+ "models": {
+  "lane_seg": {
+   "file": "lane_seg.onnx",
+   "imgsz": [
+    192,
+    320
+   ],
+   "task": "semantic",
+   "names": {
+    "0": "lane_marking"
+   },
+   "sha256": "d8f0b1b3543a13a985783e0957f0d805b4865f3433cf90817a585b50d4275c14"
+  },
+  "detector": {
+   "file": "detector.onnx",
+   "imgsz": [
+    384,
+    640
+   ],
+   "task": "detect",
+   "head": "one2many",
+   "output": "(1, 4+nc, 5040) xywh letterbox px + per-class scores; class-aware NMS iou 0.5, conf 0.25",
+   "names": {
+    "0": "delivery_motorcycle",
+    "1": "sport_motorcycle",
+    "2": "sedan",
+    "3": "suv",
+    "4": "cargo_truck",
+    "5": "tour_bus",
+    "6": "container_trailer",
+    "7": "traffic_light_red",
+    "8": "traffic_light_green"
+   },
+   "sha256": "5362b782be909a0f3e8ed6f0a2a1f1e5d1a84558896e08f28a15049318aa0748"
+  },
+  "lane_memory": {
+   "file": "lane_memory.onnx",
+   "train_step": 20000,
+   "memory_shape": [
+    1,
+    64,
+    96,
+    60
+   ],
+   "n_knots": 17,
+   "sha256": "e1868d843e9c8ed1cdb846c76b5e009d7641bbd9bf5416f1a7c5bc6515ef99d9",
+   "inputs": {
+    "lane_mask": "(1,1,180,320) float 0/1",
+    "vehicle_mask": "(1,1,180,320) float 0/1 from vehicle boxes",
+    "memory": "previous memory_out (zeros after reset)",
+    "motion": "[cx,cy,theta] current hull frame in previous frame"
+   },
+   "version": "lane_tf_v6 (2026-12-02, replaces the v1 file)"
+  },
+  "kpt_pose": {
+   "file": "kpt_pose.onnx",
+   "meta": "kpt_pose.json",
+   "task": "pose",
+   "imgsz": [
+    192,
+    320
+   ],
+   "kpt_shape": [
+    4,
+    3
+   ],
+   "keypoints": "footprint corners in the vehicle frame: 0 front-right, 1 front-left, 2 rear-left, 3 rear-right",
+   "output": "(1, 4+nc+12, 1260) xywh letterbox px, class scores, kpts (x, y, vis prob) letterbox px; class-aware NMS iou 0.5",
+   "names": {
+    "0": "delivery_motorcycle",
+    "1": "sport_motorcycle",
+    "2": "sedan",
+    "3": "suv",
+    "4": "cargo_truck",
+    "5": "tour_bus",
+    "6": "container_trailer"
+   },
+   "sha256": "dc3246a938274274e601fc5daaf148135de226ea3cb293057126e7576a0dd2a3"
+  },
+  "ufld": {
+   "file": "ufld.onnx",
+   "remote": "MLflow registry lane-ufld v1 (download_models.py)",
+   "size_bytes": 237531583,
+   "sha256": "bc049b56cd79e0541cde32aba447fbc81ca7637d10b67362ef33942df644c91e",
+   "input": "image (1,128,320,3) uint8 = camera rows 56..179 + 4 zero rows",
+   "output": "ur (1,64,3) row-anchor u px, er (1,64,3) exist prob, vc (1,40,3) column-anchor v px, ec (1,40,3) exist prob",
+   "parity": "vs PyTorch fp32: max |du| 6e-5 px"
+  },
+  "lane_seq_D": {
+   "file": "lane_seq_D.onnx",
+   "sha256": "8fa2dd290c9f4004b1ea2c11867b1758ba44da1c3d4feea3d6d5069505256194",
+   "params": 686340,
+   "input": "feats (1,936,31) float32 tokens (12 frames x 3 lines x 26 anchors), pad (1,936) bool True = empty",
+   "output": "d0 (1), theta0 (1), hw (1), kappa (1,17)",
+   "parity": "vs PyTorch: max 1e-6; eval_v3 4 seqs d/head/c10/c20/c30 identical"
+  }
+ },
+ "preprocess": {
+  "lane_seg": "RGB uint8 (180,320) -> pad 6 rows top/bottom with 114 -> /255 -> NCHW",
+  "detector": "RGB -> resize x2 (INTER_LINEAR) to 640x360 -> pad 12 rows top/bottom with 114 -> /255 -> NCHW",
+  "detector_output": "one2many raw -> conf>0.25 -> class-aware greedy NMS (IoU 0.5, max 300) -> x/2, (y-12)/2 camera px",
+  "kpt_pose": "RGB uint8 (180,320) -> pad 6 rows top/bottom with 114 -> /255 -> NCHW; kpts y - 6",
+  "ufld": "crop rows 56..179 (+4 zero rows) uint8 NHWC; resize x2, ImageNet norm and decode are inside the ONNX"
+ },
+ "parity": {
+  "frames": 1090,
+  "lane_seg_iou_mean": 0.9999996375222471,
+  "lane_seg_iou_min": 0.9996048992493086,
+  "detector_count_mismatch_frames": 0.0,
+  "detector_matched_iou_mean": 0.9999995519961205,
+  "detector_class_agreement": 1.0,
+  "lane_memory_line_err_max_m": 0.0033153732112847223,
+  "lane_memory_line_err_p99_m": 0.0021636572266395754
+ }
+}

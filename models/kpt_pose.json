@@ -1,0 +1,27 @@
+{
+ "file": "kpt_pose.onnx",
+ "source": "/home/hrabit/auto/train-detect/runs/kpt_pose/v1/weights/best.pt",
+ "source_sha256": "9c91690a1ca032589b85ab2f3c2e6fbcea390b094f458cc39e3a181f85fd746c",
+ "imgsz": [
+  192,
+  320
+ ],
+ "task": "pose",
+ "head": "one2many",
+ "kpt_shape": [
+  4,
+  3
+ ],
+ "keypoints": "footprint corners in the vehicle frame: 0 front-right, 1 front-left, 2 rear-left, 3 rear-right",
+ "output": "(1, 4+nc+12, 1260) xywh letterbox px, class scores, kpts (x, y, vis prob) letterbox px; class-aware NMS iou 0.5",
+ "names": {
+  "0": "delivery_motorcycle",
+  "1": "sport_motorcycle",
+  "2": "sedan",
+  "3": "suv",
+  "4": "cargo_truck",
+  "5": "tour_bus",
+  "6": "container_trailer"
+ },
+ "sha256": "dc3246a938274274e601fc5daaf148135de226ea3cb293057126e7576a0dd2a3"
+}

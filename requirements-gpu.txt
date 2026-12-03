@@ -1,0 +1,12 @@
+# NVIDIA GPU 추론 (Linux x86_64, Windows x64). macOS에는 CUDA가 없어 CPU 패키지가 설치된다.
+# onnxruntime-gpu 1.32는 Python 3.11 이상, CUDA 13(NVIDIA 드라이버 580 이상)이 필요하다.
+# [cuda,cudnn] extra가 CUDA/cuDNN 런타임을 pip으로 같이 설치하므로 CUDA Toolkit을 따로 깔 필요가 없다.
+# 주의: onnxruntime(CPU)과 onnxruntime-gpu를 한 환경에 같이 설치하면 안 된다.
+numpy>=1.26
+opencv-python-headless>=4.8
+onnxruntime-gpu[cuda,cudnn]==1.32.0 ; (sys_platform == "linux" and platform_machine == "x86_64") or sys_platform == "win32"
+onnxruntime>=1.17 ; sys_platform == "darwin"
+
+# 예제 노트북 (run_example.ipynb)
+matplotlib>=3.7
+jupyterlab>=4

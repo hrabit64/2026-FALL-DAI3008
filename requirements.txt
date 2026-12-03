@@ -1,0 +1,8 @@
+# CPU 추론 (Windows / macOS(Intel, Apple Silicon) / Linux 공통, Python 3.10 이상)
+numpy>=1.26
+opencv-python-headless>=4.8
+onnxruntime>=1.17
+
+# 예제 노트북 (run_example.ipynb)
+matplotlib>=3.7
+jupyterlab>=4
